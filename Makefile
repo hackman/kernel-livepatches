@@ -12,13 +12,35 @@ else
 CVE_99288_OBJ := cve-2026-99288-livepatch-6.x.o
 endif
 
+# CVE-2026-99362 (nfsd4_sequence DRC out-of-bounds) differs across the nfsd
+# rework at 6.17 (array se_slots[] + svc_reserve() vs xarray se_slots +
+# svc_reserve_auth() + adaptive slot growth). Pick the variant matching the
+# target tree so a plain `make` only builds the one that compiles here --
+# same approach as CVE-2026-99288 above. 7.x for VERSION 7 or 6.17+, else 6.x.
+# (Must be set BEFORE obj-m since obj-m is expanded immediately, :=.)
+ifeq ($(VERSION),7)
+CVE_99362_OBJ := cve-2026-99362-livepatch-7.x.o
+else ifeq ($(VERSION)-$(shell [ "$(PATCHLEVEL)" -ge 17 ] 2>/dev/null && echo hi),6-hi)
+CVE_99362_OBJ := cve-2026-99362-livepatch-7.x.o
+else
+CVE_99362_OBJ := cve-2026-99362-livepatch-6.x.o
+endif
+# These modules patch a function in the *nfsd* module and need nfsd's private
+# headers (fs/nfsd/*.h), which distro linux-headers packages do NOT ship.
+# Point NFSD_SRC at a matching kernel tree's fs/nfsd so the quoted includes
+# in state.h/xdr4.h ("nfsd.h", "nfsfh.h", ...) resolve, e.g.:
+#   make NFSD_SRC=/usr/src/linux-$(shell uname -r | sed 's/-.*//')/fs/nfsd
+CFLAGS_cve-2026-99362-livepatch-6.x.o += -I$(NFSD_SRC)
+CFLAGS_cve-2026-99362-livepatch-7.x.o += -I$(NFSD_SRC)
+
 
 obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
          ptrace-fix-ftrace.o ptrace-fix-livepatch.o \
          tcp-connect-logger.o udp-send-logger.o \
 		 loadavg-lxd-livepatch.o nft-catchall-fix-livepatch.o \
 		 cve-2026-98432-livepatch-6.8.o cve-2026-98432-livepatch-6.12.o \
-		 $(CVE_99288_OBJ)
+		 $(CVE_99288_OBJ) \
+		 $(CVE_99362_OBJ)
 #		 badepoll-livepatch.o
 
 KDIR ?= /lib/modules/$(shell uname -r)/build
@@ -39,6 +61,9 @@ CVE_98432_6_8_MOD   := cve_2026_98432_livepatch_6_8
 CVE_98432_6_12_MOD  := cve_2026_98432_livepatch_6_1
 CVE_99288_6_X_MOD   := cve_2026_99288_livepatch_6_x
 CVE_99288_5_X_MOD   := cve_2026_99288_livepatch_5_x
+CVE_99362_6_X_MOD   := cve_2026_99362_livepatch_6_x
+CVE_99362_7_X_MOD   := cve_2026_99362_livepatch_7_x
+
 
 
 all:
@@ -172,6 +197,30 @@ unload-cve-99288-5.x:
 	@echo "Waiting for livepatch transition to complete..."
 	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_99288_5_X_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
 	sudo rmmod $(CVE_99288_5_X_MOD)
+
+# --- CVE-2026-99362 nfsd4_sequence DRC out-of-bounds -----------------
+# Patches nfsd4_sequence() in the nfsd module. REQUIRES the nfsd private
+# headers at build time (NFSD_SRC) and that nfsd is loaded before enabling
+# (static symbols are resolved from kallsyms). Upstream: 35ff1a7a7e38.
+load-cve-99362-6.x: all
+	sudo modprobe nfsd 2>/dev/null || true
+	sudo insmod cve-2026-99362-livepatch-6.x.ko
+
+unload-cve-99362-6.x:
+	echo 0 | sudo tee /sys/kernel/livepatch/$(CVE_99362_6_X_MOD)/enabled
+	@echo "Waiting for livepatch transition to complete..."
+	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_99362_6_X_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
+	sudo rmmod $(CVE_99362_6_X_MOD)
+
+load-cve-99362-7.x: all
+	sudo modprobe nfsd 2>/dev/null || true
+	sudo insmod cve-2026-99362-livepatch-7.x.ko
+
+unload-cve-99362-7.x:
+	echo 0 | sudo tee /sys/kernel/livepatch/$(CVE_99362_7_X_MOD)/enabled
+	@echo "Waiting for livepatch transition to complete..."
+	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_99362_7_X_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
+	sudo rmmod $(CVE_99362_7_X_MOD)
 
 
 .PHONY: all clean \

@@ -12,13 +12,11 @@
  * ---
  * Pre-fix ep_remove() acquired &file->f_lock with file = epi->ffd.file,
  * then called ep_remove_file() which clears file->f_ep under that
- * spinlock. 
- * The function kept using @file inside that critical section
+ * spinlock. The function kept using @file inside that critical section
  * (is_file_epoll, hlist_del_rcu via the file's hlist_head, the trailing
- * spin_unlock). 
- * A concurrent __fput() that observed the transient f_ep==NULL took 
- * the eventpoll_release() fastpath, skipped eventpoll_release_file(), 
- * and ran on to f_op->release / file_free().
+ * spin_unlock). A concurrent __fput() that observed the transient
+ * f_ep==NULL took the eventpoll_release() fastpath, skipped
+ * eventpoll_release_file(), and ran on to f_op->release / file_free().
  *
  * For the epoll-watches-epoll case, f_op->release is
  * ep_eventpoll_release() -> ep_clear_and_put() -> ep_free(), which
@@ -28,8 +26,8 @@
  * freed kmalloc-192 memory.
  *
  * In addition, struct file is SLAB_TYPESAFE_BY_RCU, so the slot
- * backing @file can be recycled by alloc_empty_file() - reinitialising
- * f_lock and f_ep, while ep_remove() is still nominally inside that
+ * backing @file can be recycled by alloc_empty_file() -- reinitialising
+ * f_lock and f_ep -- while ep_remove() is still nominally inside that
  * lock, yielding an attacker-controllable kmem_cache_free() against
  * the wrong slab cache.
  *
@@ -53,7 +51,7 @@
  * Affected range
  * --------------
  * The bug was introduced by commit 58c9b016e128 ("epoll: use refcount
- * to reduce ep_mutex contention", v6.4) - the same commit that added
+ * to reduce ep_mutex contention", v6.4) -- the same commit that added
  * struct epitem::dying and the racy refcount-based teardown. Pre-v6.4
  * kernels have none of dying / epi_fget() / ep_refcount_dec_and_test()
  * and are not vulnerable. This module supports v6.4+ only and rejects
@@ -66,8 +64,6 @@
  *
  * Static helpers
  * --------------
- * There are a lot of static defintions in eventpoll.c so we have to 
- * bring them all here in order to build the correct livepatch.
  * ep_unregister_pollwait, epi_fget, ep_remove_file, ep_remove_epi, and
  * ep_refcount_dec_and_test are all file-static in fs/eventpoll.c.
  * They are resolved by name via a kprobe on kallsyms_lookup_name
@@ -78,7 +74,6 @@
  * Compatibility
  * -------------
  *  - Linux v6.4 or newer (enforced by #error below)
- *	- Tested only on v6.10+ kernels, but should work on v6.4+
  *  - CONFIG_LIVEPATCH=y, CONFIG_KPROBES=y
  *  - All five static helpers must be present in kallsyms; verify with:
  *      for s in ep_unregister_pollwait epi_fget ep_remove_file \
@@ -102,23 +97,23 @@
 #include <linux/compiler.h>
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 4, 0)
-# error "CVE-2026-46242 does not affect kernels prior to 6.4.0"
+# error "CVE-2026-46242 does not affect this kernel (pre-v6.4); drop badepoll-livepatch from obj-m for older trees."
 #endif
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Marian Marinov");
-MODULE_DESCRIPTION("Livepatch for CVE-2026-46242 (BadEpoll ep_remove UAF)");
+MODULE_DESCRIPTION("Livepatch for CVE-2026-46242 (BadEpoll eventpoll/file UAF)");
 MODULE_INFO(livepatch, "Y");
 
 /*
- * Private fs/eventpoll.c types - re-declared because neither
+ * Private fs/eventpoll.c types -- re-declared because neither
  * struct epitem nor struct eppoll_entry are exposed in any kernel
  * header. Layout mirrors the in-kernel object on v6.4+; the dying
  * field's position (immediately after ffd) is set by 58c9b016e128
  * and unchanged since.
  */
-struct eventpoll;		// opaque; only passed through
-struct eppoll_entry;	// opaque; pointer-typed field only
+struct eventpoll;	/* opaque; only passed through */
+struct eppoll_entry;	/* opaque; pointer-typed field only */
 
 struct epoll_filefd {
 	struct file	*file;
@@ -161,7 +156,7 @@ static kln_t resolve_kln(void)
 	return fn;
 }
 
-// Indirect calls into fs/eventpoll.c's file-static helpers.
+/* Indirect calls into fs/eventpoll.c's file-static helpers. */
 static void        (*ep_unregister_pollwait_fn)(struct eventpoll *ep,
 						struct epitem *epi);
 static struct file *(*epi_fget_fn)(const struct epitem *epi);
@@ -172,7 +167,7 @@ static bool        (*ep_remove_epi_fn)(struct eventpoll *ep,
 				       struct epitem *epi);
 static bool        (*ep_refcount_dec_and_test_fn)(struct eventpoll *ep);
 
-// Operator overrides for the case where kallsyms is stripped or denied. 
+/* Operator overrides for the case where kallsyms is stripped or denied. */
 static unsigned long ep_unregister_pollwait_addr;
 static unsigned long epi_fget_addr;
 static unsigned long ep_remove_file_addr;
@@ -196,7 +191,7 @@ MODULE_PARM_DESC(ep_refcount_dec_and_test_addr,
 	"Address of ep_refcount_dec_and_test (0 = auto via kallsyms)");
 
 /*
- * Patched ep_remove() - mirrors upstream
+ * Patched ep_remove() -- mirrors upstream
  * a6dc643c69311677c574a0f17a3f4d66a5f3744b.
  *
  * Pin @file via epi_fget() before touching &file->f_lock; bail if the
@@ -205,7 +200,7 @@ MODULE_PARM_DESC(ep_refcount_dec_and_test_addr,
  * reference is released by fput() at function exit; ep_remove_file()
  * does not consume it.
  *
- * The upstream uses `struct file *file __free(fput) = NULL;` - the
+ * The upstream uses `struct file *file __free(fput) = NULL;` -- the
  * scope-based cleanup attribute from <linux/cleanup.h>. We drop the
  * pin manually with fput() instead, which is equivalent here because
  * the function has a single successful-pin return path.
@@ -250,7 +245,7 @@ static struct klp_func funcs[] = {
 
 static struct klp_object objs[] = {
 	{
-		// fs/eventpoll.c is built into vmlinux.
+		/* fs/eventpoll.c is built into vmlinux. */
 		.name  = NULL,
 		.funcs = funcs,
 	},
@@ -263,9 +258,9 @@ static struct klp_patch patch = {
 };
 
 struct sym_resolve {
-	const char		 *name;
-	unsigned long	  override;
-	void			**target;
+	const char	 *name;
+	unsigned long	 override;
+	void		**target;
 };
 
 static int resolve_symbols(void)
