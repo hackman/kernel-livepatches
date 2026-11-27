@@ -15,24 +15,37 @@ endif
 # CVE-2026-99362 (nfsd4_sequence DRC out-of-bounds) differs across the nfsd
 # rework at 6.17 (array se_slots[] + svc_reserve() vs xarray se_slots +
 # svc_reserve_auth() + adaptive slot growth). Pick the variant matching the
-# target tree so a plain `make` only builds the one that compiles here --
-# same approach as CVE-2026-99288 above. 7.x for VERSION 7 or 6.17+, else 6.x.
-# (Must be set BEFORE obj-m since obj-m is expanded immediately, :=.)
+# target tree -- same selection style as CVE-2026-99288 above: 7.x for
+# VERSION 7 or 6.17+, else 6.x. (Set BEFORE obj-m; obj-m is expanded :=.)
 ifeq ($(VERSION),7)
-CVE_99362_OBJ := cve-2026-99362-livepatch-7.x.o
+CVE_99362_SRC := cve-2026-99362-livepatch-7.x.o
 else ifeq ($(VERSION)-$(shell [ "$(PATCHLEVEL)" -ge 17 ] 2>/dev/null && echo hi),6-hi)
-CVE_99362_OBJ := cve-2026-99362-livepatch-7.x.o
+CVE_99362_SRC := cve-2026-99362-livepatch-7.x.o
 else
-CVE_99362_OBJ := cve-2026-99362-livepatch-6.x.o
+CVE_99362_SRC := cve-2026-99362-livepatch-6.x.o
 endif
-# These modules patch a function in the *nfsd* module and need nfsd's private
-# headers (fs/nfsd/*.h), which distro linux-headers packages do NOT ship.
-# Point NFSD_SRC at a matching kernel tree's fs/nfsd so the quoted includes
-# in state.h/xdr4.h ("nfsd.h", "nfsfh.h", ...) resolve, e.g.:
+# Unlike CVE-99288, these modules patch a function in the *nfsd* module and
+# need nfsd's private headers (fs/nfsd/*.h), which distro linux-headers
+# packages do NOT ship. Resolve them from, in order of preference:
+#   1. an explicit NFSD_SRC=/path/to/kernel/fs/nfsd on the command line, or
+#   2. the bundled ./nfsd_src/ folder (if it contains state.h).
+# If neither is available the modules are left out of obj-m so a plain
+# `make` still works (they'd otherwise fail on #include "state.h").
+# Example explicit override:
 #   make NFSD_SRC=/usr/src/linux-$(shell uname -r | sed 's/-.*//')/fs/nfsd
-CFLAGS_cve-2026-99362-livepatch-6.x.o += -I$(NFSD_SRC)
-CFLAGS_cve-2026-99362-livepatch-7.x.o += -I$(NFSD_SRC)
+NFSD_INC :=
+ifneq ($(NFSD_SRC),)
+NFSD_INC := $(NFSD_SRC)
+else ifneq ($(wildcard $(src)/nfsd_src/state.h),)
+NFSD_INC := $(src)/nfsd_src
+endif
 
+CVE_99362_OBJ :=
+ifneq ($(NFSD_INC),)
+CVE_99362_OBJ := $(CVE_99362_SRC)
+CFLAGS_cve-2026-99362-livepatch-6.x.o += -I$(NFSD_INC)
+CFLAGS_cve-2026-99362-livepatch-7.x.o += -I$(NFSD_INC)
+endif
 
 obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
          ptrace-fix-ftrace.o ptrace-fix-livepatch.o \
