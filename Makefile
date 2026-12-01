@@ -53,7 +53,8 @@ obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
 		 loadavg-lxd-livepatch.o nft-catchall-fix-livepatch.o \
 		 cve-2026-98432-livepatch-6.8.o cve-2026-98432-livepatch-6.12.o \
 		 $(CVE_99288_OBJ) \
-		 $(CVE_99362_OBJ)
+		 $(CVE_99362_OBJ) \
+		 cve-2026-98232-scsi-cdl-livepatch.o
 #		 badepoll-livepatch.o
 
 KDIR ?= /lib/modules/$(shell uname -r)/build
@@ -168,6 +169,20 @@ unload-cve-98432-6.12:
 	@echo "Waiting for livepatch transition to complete..."
 	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_98432_6_12_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
 	sudo rmmod $(CVE_98432_6_12_MOD)
+
+# --- CVE-2026-98232 SCSI CDL MODE SENSE length validation -------------
+# Upstream commit 3d676e458fe0. Single version-adaptive source: picks the
+# pre-6.17 or 6.17+ body of scsi_cdl_enable() at compile time. Patches the
+# scsi_mod module.
+SCSI_CDL_MOD := cve_2026_98232_scsi_cdl_livepatch
+load-scsi-cdl: all
+	sudo insmod cve-2026-98232-scsi-cdl-livepatch.ko
+
+unload-scsi-cdl:
+	echo 0 | sudo tee /sys/kernel/livepatch/$(SCSI_CDL_MOD)/enabled
+	@echo "Waiting for livepatch transition to complete..."
+	@while [ "$$(cat /sys/kernel/livepatch/$(SCSI_CDL_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
+	sudo rmmod $(SCSI_CDL_MOD)
 
 # --- CVE-2026-23111 nft_map_catchall_activate UAF fix ----------------
 load-nft-fix: all
