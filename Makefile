@@ -54,7 +54,8 @@ obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
 		 cve-2026-98432-livepatch-6.8.o cve-2026-98432-livepatch-6.12.o \
 		 $(CVE_99288_OBJ) \
 		 $(CVE_99362_OBJ) \
-		 cve-2026-98232-scsi-cdl-livepatch.o
+		 cve-2026-98232-scsi-cdl-livepatch.o \
+		 cve-2026-139281-nf-ipv6-defrag-livepatch.o
 #		 badepoll-livepatch.o
 
 KDIR ?= /lib/modules/$(shell uname -r)/build
@@ -250,6 +251,19 @@ unload-cve-99362-7.x:
 	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_99362_7_X_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
 	sudo rmmod $(CVE_99362_7_X_MOD)
 
+# --- CVE-2026-139281 IPv6 conntrack nexthdr-offset truncation ---------
+# Upstream commit 48d522b65fb0. Patches ipv6_defrag() in nf_defrag_ipv6
+# with a corrected int-based pre-screen. Builds from 5.10 onwards.
+NF139281_MOD := cve_2026_139281_nf_ipv6_defrag_livepatch
+load-cve-139281: all
+	sudo modprobe nf_defrag_ipv6 2>/dev/null || true
+	sudo insmod cve-2026-139281-nf-ipv6-defrag-livepatch.ko
+
+unload-cve-139281:
+	echo 0 | sudo tee /sys/kernel/livepatch/$(NF139281_MOD)/enabled
+	@echo "Waiting for livepatch transition to complete..."
+	@while [ "$$(cat /sys/kernel/livepatch/$(NF139281_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
+	sudo rmmod $(NF139281_MOD)
 
 .PHONY: all clean \
         load-ftrace unload-ftrace \
