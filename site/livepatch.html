@@ -28,10 +28,10 @@
 		<div class="toc">
 			<strong>// contents</strong>
 			<ol>
-				<li><a href="#1-what-livepatching-is">1. What livepatching is</a></li>
-				<li><a href="#2-the-tutorial-a-tcp-connect-logger">2. The tutorial: a TCP-connect logger</a></li>
-				<li><a href="#3-caveats-and-common-pitfalls">3. Caveats and common pitfalls</a></li>
-				<li><a href="#4-further-reading">4. Further reading</a></li>
+				<li><a href="#1-what-livepatching-is">What livepatching is</a></li>
+				<li><a href="#2-the-tutorial-a-tcp-connect-logger">The tutorial: a TCP-connect logger</a></li>
+				<li><a href="#3-caveats-and-common-pitfalls">Caveats and common pitfalls</a></li>
+				<li><a href="#4-further-reading">Further reading</a></li>
 			</ol>
 		</div>
 		<article class="md">
@@ -45,17 +45,15 @@
 <h3 id="how-it-works-under-the-hood">How it works under the hood</h3>
 <p>Three things you should know:</p>
 <ol>
-<li><strong>It rides on ftrace.</strong> Each patched function gets an</li>
-</ol>
-<p>   <code>FTRACE_OPS_FL_IPMODIFY</code> hook installed at its fentry NOP. When the    function is called, the trampoline rewrites <code>%rip</code> to point at your    replacement. The original code is never deleted; it just stops being    reached.</p>
-<ol>
+	<li><strong>It rides on ftrace.</strong> Each patched function gets an</li>
+	<p>   <code>FTRACE_OPS_FL_IPMODIFY</code> hook installed at its fentry NOP. When the    function is called, the trampoline rewrites <code>%rip</code> to point at your    replacement. The original code is never deleted; it just stops being    reached.</p>
+</li>
 <li><strong>Only one IPMODIFY hook per function.</strong> Two livepatches, or a</li>
-</ol>
 <p>   livepatch plus an ftrace IPMODIFY user, cannot target the same    function simultaneously. The second one fails with <code>-EBUSY</code>.</p>
-<ol>
+</li>
 <li><strong>Per-task consistency model.</strong> Switching from "old function" to</li>
-</ol>
 <p>   "new function" is not instantaneous. The kernel migrates each task    only when it's safe — when that task's stack does not contain a    frame belonging to the patched function. Until every task has    migrated, the patch is "in transition" and both versions of the    function are reachable (different callers see different versions).    This is what <code>/sys/kernel/livepatch/&lt;name&gt;/transition</code> reflects:    <code>1</code> while migrating, <code>0</code> when complete.</p>
+</li></ol>
 <h3 id="the-data-model">The data model</h3>
 <p>A livepatch module declares three nested structures:</p>
 <pre><code>struct klp_patch
