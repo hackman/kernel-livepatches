@@ -41,6 +41,69 @@
 
 		<h2>CVE fixes</h2>
 
+		<div class="module" id="cve-2026-98232" data-k="cve-2026-98232 scsi cdl mode sense scsi_cdl_enable out-of-bounds stack disclosure scsi_mod ata usb livepatch">
+			<div class="top">
+				<h3 class="file">cve-2026-98232-scsi-cdl-livepatch.c</h3>
+				<div class="meta">
+					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-98232" target="_blank" rel="noopener">CVE-2026-98232</a>
+					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=3d676e458fe0c566f5a62753dc696b6a862fc412" target="_blank" rel="noopener" title="Linux upstream fix: commit 3d676e458fe0">patch&nbsp;&#8599;</a>
+					<span class="badge lp">livepatch</span>
+					<span class="badge">scsi_mod</span>
+					<span class="badge">6.5 &ndash; 7.3</span>
+				</div>
+			</div>
+			<p class="desc">Validates the MODE SENSE header / block-descriptor lengths in
+			<code>scsi_cdl_enable()</code> before indexing a 64-byte stack buffer. A malicious
+			USB device that claims to be ATA and advertises CDL can report short lengths so the
+			unsigned subtraction wraps, letting <code>scsi_mode_select</code> leak up to 64 bytes
+			of kernel stack to the target &mdash; reachable just by <em>scanning</em> the device, no
+			mount needed. <strong>Single version-adaptive source</strong>: picks the pre-6.17 or
+			6.17+ body of <code>scsi_cdl_enable()</code> at compile time, so one module covers
+			6.6.y / 6.12.y / 6.18.y / 7.2.y / 7.3. Patches the <strong>scsi_mod</strong> module.
+			Upstream <code>3d676e458fe0</code>, <code>Fixes: 1b22cfb14142</code>.</p>
+		</div>
+
+		<div class="module" id="cve-2026-99362" data-k="cve-2026-99362 nfsd nfs4 sequence drc slab out-of-bounds reply cache livepatch 6.x debian">
+			<div class="top">
+				<h3 class="file">cve-2026-99362-livepatch-6.x.c</h3>
+				<div class="meta">
+					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-99362" target="_blank" rel="noopener">CVE-2026-99362</a>
+					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=35ff1a7a7e3835c3e974bc5c45d335897564ceae" target="_blank" rel="noopener" title="Linux upstream fix: commit 35ff1a7a7e38">patch&nbsp;&#8599;</a>
+					<span class="badge lp">livepatch</span>
+					<span class="badge">nfsd</span>
+					<span class="badge">6.x</span>
+				</div>
+			</div>
+			<p class="desc">Fixes a slab-out-of-bounds write in the NFSv4.1+ session reply (DRC)
+			cache: a client that negotiates <code>ca_maxresponsesize_cached</code> down to the
+			minimum gets a near-zero-length slot, and a crafted COMPOUND makes
+			<code>nfsd4_store_cache_entry</code> copy the whole reply past the slot
+			(<code>read_bytes_from_xdr_buf</code> KASAN splat). Because distro builds inline
+			<code>nfsd4_sequence</code>'s helpers, this livepatch targets the stand-alone
+			<code>nfsd4_sequence_done</code> and <strong>bounds the DRC copy to the slot's real
+			capacity</strong>. Patches the <strong>nfsd</strong> module (needs its private headers
+			to build). Validated on Debian 6.1.0-49. Upstream <code>35ff1a7a7e38</code>,
+			<code>Fixes: 47ee52986472</code>.</p>
+		</div>
+
+		<div class="module" id="cve-2026-99362-7x" data-k="cve-2026-99362 nfsd nfs4 sequence drc out-of-bounds livepatch 7.x 6.17 xarray">
+			<div class="top">
+				<h3 class="file">cve-2026-99362-livepatch-7.x.c</h3>
+				<div class="meta">
+					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-99362" target="_blank" rel="noopener">CVE-2026-99362</a>
+					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=35ff1a7a7e3835c3e974bc5c45d335897564ceae" target="_blank" rel="noopener" title="Linux upstream fix: commit 35ff1a7a7e38">patch&nbsp;&#8599;</a>
+					<span class="badge lp">livepatch</span>
+					<span class="badge">nfsd</span>
+					<span class="badge">6.17+/7.x</span>
+				</div>
+			</div>
+			<p class="desc">Same CVE-2026-99362 fix tracking the modern <code>nfsd4_sequence</code> body
+			(xarray <code>se_slots</code>, adaptive slot growth, <code>svc_reserve_auth</code>);
+			validated against the 7.3 stable commit. On a real 6.17+/7.x target, verify the
+			helper inlining and retarget to <code>nfsd4_sequence_done</code> if needed, as the
+			6.x variant does.</p>
+		</div>
+
 		<div class="module" id="cve-2026-99288" data-k="cve-2026-99288 tcp ipv4 ipv6 ehash lookup uaf livepatch 6.x syncookie">
 			<div class="top">
 				<h3 class="file">cve-2026-99288-livepatch-6.x.c</h3>

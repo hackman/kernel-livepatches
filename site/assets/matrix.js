@@ -71,8 +71,11 @@
 		ctx.shadowBlur = 0;
 	}
 
-	var raf, interval;
+	// The rain runs for RUN_MS then freezes on its last frame.
+	var RUN_MS = 5000;
+	var raf, interval, autoStop, done = false;
 	function start() {
+		if (done) return;
 		stop();
 		// ~20fps is plenty for rain and keeps CPU low
 		interval = setInterval(draw, 50);
@@ -80,20 +83,32 @@
 	function stop() {
 		if (interval) clearInterval(interval);
 		if (raf) cancelAnimationFrame(raf);
+		interval = null;
+	}
+	function finish() {
+		done = true;
+		stop();
 	}
 
 	var resizeTimer;
 	window.addEventListener("resize", function () {
 		clearTimeout(resizeTimer);
+		// keep canvas sized to the window even after the rain has frozen
 		resizeTimer = setTimeout(reset, 150);
 	});
 	document.addEventListener("visibilitychange", function () {
+		if (done) return;		// 5s budget spent: stay frozen
 		if (document.hidden) stop(); else start();
 	});
 	// Respect reduced-motion: render one static frame only.
 	var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 	reset();
-	if (reduce) { for (var k = 0; k < 40; k++) draw(); }
-	else start();
+	if (reduce) {
+		for (var k = 0; k < 40; k++) draw();
+		done = true;
+	} else {
+		start();
+		autoStop = setTimeout(finish, RUN_MS);
+	}
 })();

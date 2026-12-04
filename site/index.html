@@ -72,6 +72,20 @@
 
 		<h2>Highlights</h2>
 		<div class="grid">
+			<a class="card" href="modules.html#cve-2026-98232">
+				<span class="go">&rarr;</span>
+				<h3>CVE-2026-98232</h3>
+				<p>SCSI CDL stack information disclosure: a rogue USB/ATA device makes
+				<code>scsi_cdl_enable</code> leak kernel stack. One version-adaptive module
+				covers 6.6&ndash;7.3; patches <code>scsi_mod</code>.</p>
+			</a>
+			<a class="card" href="modules.html#cve-2026-99362">
+				<span class="go">&rarr;</span>
+				<h3>CVE-2026-99362</h3>
+				<p>NFSv4.1 session reply-cache slab-out-of-bounds in <code>nfsd</code>. Bounds the
+				DRC copy in <code>nfsd4_sequence_done</code> to the slot's real capacity. Patches
+				the nfsd module; validated on Debian 6.1.</p>
+			</a>
 			<a class="card" href="modules.html#cve-2026-99288">
 				<span class="go">&rarr;</span>
 				<h3>CVE-2026-99288</h3>
