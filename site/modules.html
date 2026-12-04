@@ -41,6 +41,30 @@
 
 		<h2>CVE fixes</h2>
 
+		<div class="module" id="cve-2026-139281" data-k="cve-2026-139281 netfilter nf_conntrack ipv6 defrag reassembly nexthdr offset truncation fragment find_prev_fhdr ipv6_defrag nf_defrag_ipv6 tuple livepatch 5.10">
+			<div class="top">
+				<h3 class="file">cve-2026-139281-nf-ipv6-defrag-livepatch.c</h3>
+				<div class="meta">
+					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-139281" target="_blank" rel="noopener">CVE-2026-139281</a>
+					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=48d522b65fb0ce2bd54f8f5838d77b48afcf1f3e" target="_blank" rel="noopener" title="Linux upstream fix: commit 48d522b65fb0">patch&nbsp;&#8599;</a>
+					<span class="badge lp">livepatch</span>
+					<span class="badge">nf_defrag_ipv6</span>
+					<span class="badge">5.10+</span>
+				</div>
+			</div>
+			<p class="desc">netfilter IPv6 conntrack reassembly truncates the fragment
+			&ldquo;previous Next Header&rdquo; offset to <code>u8</code> in <code>find_prev_fhdr</code>.
+			A crafted extension-header chain longer than 255 bytes wraps the offset, so reassembly
+			rewrites the <em>wrong</em> header byte and conntrack parses a different transport tuple
+			than local delivery (e.g. tracked as UDP/53 while delivered to UDP/9999) &mdash; a
+			firewall/NAT bypass. The one-line upstream fix lives in a fully <em>inlined</em> static,
+			so this livepatch instead guards the standalone caller <code>ipv6_defrag</code> with a
+			corrected <code>int</code>-based header walk and drops the abnormal over-long fragments.
+			<strong>Single source, compiles from 5.10 onward</strong>; patches the
+			<strong>nf_defrag_ipv6</strong> module. Upstream <code>48d522b65fb0</code>,
+			<code>Fixes: 9fb9cbb1082d</code>.</p>
+		</div>
+
 		<div class="module" id="cve-2026-98232" data-k="cve-2026-98232 scsi cdl mode sense scsi_cdl_enable out-of-bounds stack disclosure scsi_mod ata usb livepatch">
 			<div class="top">
 				<h3 class="file">cve-2026-98232-scsi-cdl-livepatch.c</h3>

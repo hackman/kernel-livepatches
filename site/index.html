@@ -34,7 +34,13 @@
 			<p class="tag" style="color:var(--green-dim);font-style:italic;margin-top:-10px">
 			&ldquo;Zathras fix. Zathras keep the Great Machine running. No one listens to
 			Zathras&hellip; but Zathras patch anyway.&rdquo; - Babylon 5</p>
-			<p class="prompt">insmod cve-2026-99288-livepatch-6.x.ko &nbsp;# patch a live kernel</p>
+			<a id="latest-patch" class="latest" href="modules.html">
+				<span class="latest-tag">latest</span>
+				<span class="latest-body">
+					<span class="prompt" id="latest-cmd">insmod &hellip;</span>
+					<span class="latest-desc" id="latest-desc"></span>
+				</span>
+			</a>
 			<div class="cta">
 				<a class="btn" href="modules.html">Browse modules &rarr;</a>
 				<a class="btn ghost" href="livepatch.html">How livepatching works</a>
@@ -72,6 +78,13 @@
 
 		<h2>Highlights</h2>
 		<div class="grid">
+			<a class="card" href="modules.html#cve-2026-139281">
+				<span class="go">&rarr;</span>
+				<h3>CVE-2026-139281</h3>
+				<p>IPv6 conntrack fragment nexthdr-offset truncation lets a crafted packet
+				desync the conntrack tuple from delivery (firewall bypass). Guards
+				<code>ipv6_defrag</code>; one source, 5.10+.</p>
+			</a>
 			<a class="card" href="modules.html#cve-2026-98232">
 				<span class="go">&rarr;</span>
 				<h3>CVE-2026-98232</h3>
@@ -161,5 +174,31 @@ make autoload-now         # apply immediately, no reboot</code></pre>
 </footer>
 
 <script src="assets/matrix.js"></script>
+<script>
+/*
+ * Single source of truth for "latest module", newest first. To feature a
+ * new module in the hero, prepend one entry here -- the hero renders [0].
+ */
+var MODULES = [
+	{ id: "cve-2026-139281", ko: "cve-2026-139281-nf-ipv6-defrag-livepatch.ko",
+	  desc: "CVE-2026-139281 — IPv6 conntrack fragment nexthdr-offset truncation" },
+	{ id: "cve-2026-98232", ko: "cve-2026-98232-scsi-cdl-livepatch.ko",
+	  desc: "CVE-2026-98232 — SCSI CDL MODE SENSE stack disclosure" },
+	{ id: "cve-2026-99362", ko: "cve-2026-99362-livepatch-6.x.ko",
+	  desc: "CVE-2026-99362 — nfsd4 session reply-cache out-of-bounds" },
+	{ id: "cve-2026-99288", ko: "cve-2026-99288-livepatch-6.x.ko",
+	  desc: "CVE-2026-99288 — unhashed-socket established-lookup UAF" }
+];
+(function () {
+	var m = MODULES[0];
+	if (!m) return;
+	var cmd = document.getElementById("latest-cmd");
+	var desc = document.getElementById("latest-desc");
+	var link = document.getElementById("latest-patch");
+	if (cmd) cmd.textContent = "insmod " + m.ko;
+	if (desc) desc.textContent = m.desc;
+	if (link) link.setAttribute("href", "modules.html#" + m.id);
+})();
+</script>
 </body>
 </html>
