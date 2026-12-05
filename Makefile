@@ -265,6 +265,35 @@ unload-cve-139281:
 	@while [ "$$(cat /sys/kernel/livepatch/$(NF139281_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
 	sudo rmmod $(NF139281_MOD)
 
+# --- Flexible single-module build -----------------------------------
+# Build ONE module identified by any of:
+#   make cve-2026-139281                               # CVE id (substring)
+#   make nf-ipv6-defrag-livepatch                      # name fragment
+#   make cve-2026-139281-nf-ipv6-defrag-livepatch.ko   # .c  -> .ko
+# The argument is substring-matched against the *.c sources and the
+# resolved <basename>.ko is built via kbuild. Ambiguous matches are
+# listed and rejected; use a longer fragment to disambiguate.
+#
+# This is a match-anything rule, so it only fires for goals that no
+# explicit/earlier rule handles (all, clean, help, load-*, ...).
+
+define build-one
+	@want='$(1)'; \
+	matches=`ls *.c 2>/dev/null | awk -v want="$$want" '{sub(/.c$$/,"",$$0);if($$0~ want) print}'`; \
+	count=`printf '%s\n' "$$matches" | grep -c .`; \
+	if [ "$$count" -eq 0 ]; then echo "make: no module matches '$(1)'" >&2; exit 2; \
+	elif [ "$$count" -gt 1 ]; then echo "make: '$(1)' is ambiguous:" >&2; printf '  %s\n' $$matches >&2; exit 2; fi; \
+	echo "  BUILD   $$matches.ko"; \
+	$(MAKE) -C $(KDIR) M=$(PWD) "$$matches.ko"
+endef
+
+%:
+	$(call build-one,$@)
+%.c: 
+	$(call build-one,$(@:.c=.ko))
+%.ko:
+	$(MAKE) -C $(KDIR) M=$(PWD) $*.ko
+
 .PHONY: all clean \
         load-ftrace unload-ftrace \
         load-livepatch unload-livepatch \
