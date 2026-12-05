@@ -265,6 +265,20 @@ unload-cve-139281:
 	@while [ "$$(cat /sys/kernel/livepatch/$(NF139281_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
 	sudo rmmod $(NF139281_MOD)
 
+install-autoload: all
+	sudo install -d -m 0750 $(SBINDIR) $(LPDIR)
+	sudo install -m 0750 load-livepatches.sh $(SBINDIR)/load-livepatches.sh
+	sudo install -m 0640 load-livepatches.service $(UNITDIR)/load-livepatches.service
+	@echo "Staging livepatch modules into $(LPDIR):"
+	@for ko in $(LP_KOS); do echo "  $$ko"; sudo install -m 0640 "$$ko" "$(LPDIR)/$$ko"; done
+	sudo systemctl daemon-reload
+	sudo systemctl enable load-livepatches.service
+	@echo "Enabled. Loads on next boot; run 'make autoload-now' to apply immediately."
+
+autoload-now:
+	sudo systemctl start load-livepatches.service
+	sudo systemctl --no-pager status load-livepatches.service || true
+
 # --- Flexible single-module build -----------------------------------
 # Build ONE module identified by any of:
 #   make cve-2026-139281                               # CVE id (substring)
