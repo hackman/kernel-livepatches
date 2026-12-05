@@ -35,6 +35,11 @@
 			<span class="badge util">utility</span></p>
 		</section>
 
+		<p class="tag" style="font-size:13px;color:var(--text-mut)">Build one on its own with
+		<code>make &lt;cve-id&gt;</code>, <code>make &lt;name-fragment&gt;</code>, or
+		<code>make &lt;file&gt;.ko</code> &mdash; see <a href="index.html#how-to-build">How to build</a>.
+		Click a module to copy its shareable link.</p>
+
 		<div class="filterbar">
 			<input id="filter" type="text" placeholder="filter modules…  (try: cve, tcp, kvm, 6.x)" autocomplete="off">
 		</div>
@@ -313,9 +318,9 @@
 
 		<h2>Generic tools &amp; examples</h2>
 
-		<div class="module" data-k="generic blocker block functions eperm ftrace ipmodify configurable">
+		<div class="module" data-k="generic blocker filter functions eperm ftrace ipmodify configurable">
 			<div class="top">
-				<h3 class="file">block-functions.c</h3>
+				<h3 class="file">filter-functions-ftrace.c</h3>
 				<div class="meta">
 					<span class="badge ft">ftrace</span>
 					<span class="badge util">utility</span>
@@ -326,30 +331,17 @@
 			<code>blocklist[]</code> at the top of the file.</p>
 		</div>
 
-		<div class="module" data-k="generic blocker filter eperm livepatch configurable">
+		<div class="module" data-k="generic blocker filter functions eperm livepatch configurable">
 			<div class="top">
-				<h3 class="file">livepatch-filter.c</h3>
+				<h3 class="file">filter-functions-livepatch.c</h3>
 				<div class="meta">
 					<span class="badge lp">livepatch</span>
 					<span class="badge util">utility</span>
 				</div>
 			</div>
 			<p class="desc">Same generic <code>-EPERM</code> blocker as
-			<code>block-functions.c</code>, implemented via livepatching. Edit
+			<code>filter-functions-ftrace.c</code>, implemented via livepatching. Edit
 			<code>blocklist[]</code> to choose the functions to neutralise.</p>
-		</div>
-
-		<div class="module" data-k="stealth livepatch ftrace redirect no sysfs hidden">
-			<div class="top">
-				<h3 class="file">stealth-livepatch.c</h3>
-				<div class="meta">
-					<span class="badge ft">ftrace</span>
-					<span class="badge util">utility</span>
-				</div>
-			</div>
-			<p class="desc">An ftrace redirect that registers <em>no</em> entry under
-			<code>/sys/kernel/livepatch/</code> &mdash; unload is a plain <code>rmmod</code>.
-			Useful when you don't want the patch to advertise itself.</p>
 		</div>
 
 		<div class="module" data-k="tcp connect logger tutorial tcp_v4_connect example livepatch">
@@ -417,6 +409,45 @@
 		nores.style.display = shown ? "none" : "";
 	}
 	input.addEventListener("input", apply);
+})();
+
+/* Click a module -> update the URL hash (shareable #anchor) without
+ * jumping, and copy the full link to the clipboard with a brief toast.
+ * Clicks on links/buttons inside the module are left alone. */
+(function () {
+	var toast;
+	function showToast(msg) {
+		if (!toast) {
+			toast = document.createElement("div");
+			toast.className = "copy-toast";
+			document.body.appendChild(toast);
+		}
+		toast.textContent = msg;
+		toast.classList.add("show");
+		clearTimeout(toast._t);
+		toast._t = setTimeout(function () { toast.classList.remove("show"); }, 1600);
+	}
+
+	Array.prototype.forEach.call(document.querySelectorAll(".module[id]"), function (m) {
+		m.addEventListener("click", function (e) {
+			if (e.target.closest("a, button, input")) return;	/* don't hijack links */
+			var id = m.id;
+			if (history.replaceState)
+				history.replaceState(null, "", "#" + id);
+			else
+				location.hash = id;
+
+			var url = location.href;
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(url).then(
+					function () { showToast("link copied: #" + id); },
+					function () { showToast("#" + id); }
+				);
+			} else {
+				showToast("#" + id);
+			}
+		});
+	});
 })();
 </script>
 </body>

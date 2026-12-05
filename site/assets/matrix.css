@@ -229,8 +229,33 @@ a.card:hover h3 { text-shadow: var(--glow); }
 .module:hover { border-color: var(--border-hi); border-left-color: var(--green); box-shadow: 0 0 16px rgba(0,255,65,0.1); }
 .module:target { border-color: var(--border-hi); border-left-color: var(--green); box-shadow: 0 0 24px rgba(0,255,65,0.22); animation: targetflash 1.4s ease-out 1; }
 @keyframes targetflash { 0% { background: rgba(0,255,65,0.16); } 100% { background: var(--bg-panel); } }
+.module { cursor: pointer; }
 .module .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .module h3 { margin: 0; color: var(--green); font-size: 17px; }
+/* anchor affordance: a '#' appears before the filename on hover */
+.module[id] .file::before { content: "#"; color: var(--green-deep); opacity: 0; margin-right: 2px; transition: opacity .15s ease; }
+.module[id]:hover .file::before { opacity: 1; }
+
+/* shareable-link toast */
+.copy-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 26px;
+	transform: translateX(-50%) translateY(12px);
+	background: rgba(0, 20, 6, 0.95);
+	border: 1px solid var(--border-hi);
+	color: var(--green);
+	font-family: var(--mono);
+	font-size: 13px;
+	padding: 9px 16px;
+	border-radius: 6px;
+	box-shadow: var(--glow);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .18s ease, transform .18s ease;
+	z-index: 50;
+}
+.copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .module .file { color: var(--text); }
 .module .desc { color: var(--text-mut); margin: 10px 0 0; font-size: 14px; }
 .module .meta { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }

@@ -128,6 +128,39 @@
 			</a>
 		</div>
 
+		<h2 id="how-to-build">How to build</h2>
+		<p>There are four ways to invoke the build &mdash; everything, or a single module
+		selected three different ways:</p>
+
+		<h3>1. Build all modules</h3>
+		<pre><code>make</code></pre>
+		<p>Compiles every .c file module into <code>kernel object</code> for the running kernel
+		(<code>make clean</code> removes the build artifacts).</p>
+
+		<h3>2. Build one by CVE id</h3>
+		<pre><code>make cve-2026-139281</code></pre>
+		<p>The argument is substring-matched against the module sources, so the CVE number
+		alone resolves to its module and builds the matching <code>.ko</code>. Ambiguous matches
+		(e.g. a CVE with per-kernel variants) are listed so you can be more specific.</p>
+
+		<h3>3. Build one by name fragment</h3>
+		<pre><code>make nf-ipv6-defrag-livepatch</code></pre>
+		<p>Any unique fragment of the filename works &mdash; handy when you don't remember the
+		CVE number.</p>
+
+		<h3>4. Build one by full file name</h3>
+		<pre><code>make cve-2026-98232-scsi-cdl-livepatch.ko
+make cve-2026-98232-scsi-cdl-livepatch.c     # .c is accepted too &rarr; builds the .ko</code></pre>
+		<p>Give the exact module file; a <code>.c</code> suffix is automatically turned into the
+		<code>.ko</code> and built via kbuild.</p>
+
+		<p style="color:var(--text-mut);font-size:13px">Override the target kernel with
+		<code>KDIR=/lib/modules/&lt;ver&gt;/build</code>. Version-adaptive modules
+		(<code>cve-2026-99288</code>, <code>cve-2026-99362</code>) auto-select the variant for the
+		build kernel; the nfsd modules additionally need the private <code>fs/nfsd/*.h</code>
+		headers via <code>NFSD_SRC=/usr/src/linux-&lt;ver&gt;/fs/nfsd</code> or a bundled
+		<code>./nfsd_src/</code>.</p>
+
 		<h2>Auto-load on boot</h2>
 		<p>Drop any <code>livepatch=Y</code> module into
 		<code>/lib/modules/$(uname&nbsp;-r)/livepatches</code> and the bundled systemd service
@@ -135,6 +168,14 @@
 		next is enabled (the kernel allows only one livepatch in transition at a time).</p>
 		<pre><code>make install-autoload     # stage .ko + install script + enable service
 make autoload-now         # apply immediately, no reboot</code></pre>
+
+
+		<p style="color:var(--text-mut);font-size:13px">The unit keys off the kernel release
+		(<code>%v</code>), so a given kernel only loads the modules staged under
+		<em>its own</em> <code>/lib/modules/&lt;release&gt;/livepatches/</code> &mdash; boot a different
+		kernel and it simply finds none. Unloading is intentionally manual (disable via
+		<code>/sys/kernel/livepatch/&lt;mod&gt;/enabled</code>, wait for the transition, then
+		<code>rmmod</code>).</p>
 
 		<div class="note">
 			<strong>Heads up:</strong> these are offensive-security / defensive research tools.
