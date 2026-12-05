@@ -1,0 +1,21 @@
+[Unit]
+Description=Load kernel livepatch modules from /lib/modules/%v/livepatches
+Documentation=man:modinfo(8) file:/usr/local/sbin/load-livepatches.sh
+DefaultDependencies=no
+# Livepatches apply to the running vmlinux; load them early, after the
+# root fs holding /lib/modules is mounted but before normal services.
+Requires=systemd-modules-load.service
+After=systemd-modules-load.service local-fs.target
+Before=sysinit.target
+ConditionPathExistsGlob=/lib/modules/%v/livepatches/*.ko*
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/load-livepatches.sh
+# Loading a livepatch is one-way for this unit; unloading requires the
+# sysfs disable + transition-wait dance per patch, so we don't attempt
+# it on stop.
+
+[Install]
+WantedBy=sysinit.target
