@@ -273,6 +273,8 @@ a.card:hover h3 { text-shadow: var(--glow); }
 .badge.cve { color: var(--amber); border-color: rgba(255,208,0,0.4); background: rgba(255,208,0,0.06); text-decoration: none; }
 .badge.cve:hover { box-shadow: 0 0 8px rgba(255,208,0,0.4); }
 .badge.lp   { color: var(--green); border-color: var(--border-hi); background: rgba(0,255,65,0.06); }
+a.badge.lp  { text-decoration: none; }
+a.badge.lp:hover { box-shadow: 0 0 8px rgba(0,255,65,0.5); color: var(--green-fade); }
 .badge.ft   { color: #4fd4ff; border-color: rgba(79,212,255,0.4); background: rgba(79,212,255,0.06); }
 .badge.audit{ color: var(--red); border-color: rgba(255,85,85,0.4); background: rgba(255,85,85,0.06); }
 .badge.util { color: var(--text-mut); }

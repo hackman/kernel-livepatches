@@ -52,7 +52,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-139281" target="_blank" rel="noopener">CVE-2026-139281</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=48d522b65fb0ce2bd54f8f5838d77b48afcf1f3e" target="_blank" rel="noopener" title="Linux upstream fix: commit 48d522b65fb0">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-139281-nf-ipv6-defrag-livepatch.c" target="_blank" rel="noopener" title="view cve-2026-139281-nf-ipv6-defrag-livepatch.c on GitHub">livepatch</a>
 					<span class="badge">nf_defrag_ipv6</span>
 					<span class="badge">5.10+</span>
 				</div>
@@ -76,7 +76,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-98232" target="_blank" rel="noopener">CVE-2026-98232</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=3d676e458fe0c566f5a62753dc696b6a862fc412" target="_blank" rel="noopener" title="Linux upstream fix: commit 3d676e458fe0">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-98232-scsi-cdl-livepatch.c" target="_blank" rel="noopener" title="view cve-2026-98232-scsi-cdl-livepatch.c on GitHub">livepatch</a>
 					<span class="badge">scsi_mod</span>
 					<span class="badge">6.5 &ndash; 7.3</span>
 				</div>
@@ -98,7 +98,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-99362" target="_blank" rel="noopener">CVE-2026-99362</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=35ff1a7a7e3835c3e974bc5c45d335897564ceae" target="_blank" rel="noopener" title="Linux upstream fix: commit 35ff1a7a7e38">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-99362-livepatch-6.x.c" target="_blank" rel="noopener" title="view cve-2026-99362-livepatch-6.x.c on GitHub">livepatch</a>
 					<span class="badge">nfsd</span>
 					<span class="badge">6.x</span>
 				</div>
@@ -121,7 +121,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-99362" target="_blank" rel="noopener">CVE-2026-99362</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=35ff1a7a7e3835c3e974bc5c45d335897564ceae" target="_blank" rel="noopener" title="Linux upstream fix: commit 35ff1a7a7e38">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-99362-livepatch-7.x.c" target="_blank" rel="noopener" title="view cve-2026-99362-livepatch-7.x.c on GitHub">livepatch</a>
 					<span class="badge">nfsd</span>
 					<span class="badge">6.17+/7.x</span>
 				</div>
@@ -133,13 +133,13 @@
 			6.x variant does.</p>
 		</div>
 
-		<div class="module" id="cve-2026-99288" data-k="cve-2026-99288 tcp ipv4 ipv6 ehash lookup uaf livepatch 6.x syncookie">
+		<div class="module" id="cve-2026-99288" data-k="cve-2026-99288 tcp ipv4 ipv6 ehash lookup uaf livepatch 6.x syncookie noisytcp">
 			<div class="top">
 				<h3 class="file">cve-2026-99288-livepatch-6.x.c</h3>
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-99288" target="_blank" rel="noopener">CVE-2026-99288</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=4e2b3ef19e0e04adca38442f07dd6bc93c712bf1" target="_blank" rel="noopener" title="Linux upstream fix: commit 4e2b3ef19e0e">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-99288-livepatch-6.x.c" target="_blank" rel="noopener" title="view cve-2026-99288-livepatch-6.x.c on GitHub">livepatch</a>
 					<span class="badge">6.x</span>
 				</div>
 			</div>
@@ -148,7 +148,7 @@
 			SYN-cookie reqsk free in <code>tcp_get_cookie_sock</code>. Closes a lockless-ehash
 			<code>SLAB_TYPESAFE_BY_RCU</code> reuse UAF / NULL-deref in <code>tcp_v4_rcv</code>.
 			Auto-adapts to the Ubuntu <code>syn_recv_sock</code> SAUCE prototype. Upstream commit
-			<code>4e2b3ef19e0e</code>.</p>
+			<a href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=4e2b3ef19e0e04adca38442f07dd6bc93c712bf1"><code>4e2b3ef19e0e</code></a>. Protects against NoisyTCP attacks</p>
 		</div>
 
 		<div class="module" id="cve-2026-99288-5x" data-k="cve-2026-99288 tcp ipv4 ipv6 ehash lookup uaf livepatch 5.x inet_match">
@@ -157,7 +157,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-99288" target="_blank" rel="noopener">CVE-2026-99288</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=4e2b3ef19e0e04adca38442f07dd6bc93c712bf1" target="_blank" rel="noopener" title="Linux upstream fix: commit 4e2b3ef19e0e">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-99288-livepatch-5.x.c" target="_blank" rel="noopener" title="view cve-2026-99288-livepatch-5.x.c on GitHub">livepatch</a>
 					<span class="badge">5.x</span>
 				</div>
 			</div>
@@ -173,7 +173,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-98432" target="_blank" rel="noopener">CVE-2026-98432</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=e3f33b0a1d89" target="_blank" rel="noopener" title="Linux upstream fix: commit e3f33b0a1d89">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-98432-livepatch-6.12.c" target="_blank" rel="noopener" title="view cve-2026-98432-livepatch-6.12.c on GitHub">livepatch</a>
 					<span class="badge">Debian 6.12</span>
 				</div>
 			</div>
@@ -189,7 +189,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-98432" target="_blank" rel="noopener">CVE-2026-98432</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=e3f33b0a1d89" target="_blank" rel="noopener" title="Linux upstream fix: commit e3f33b0a1d89">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-98432-livepatch-6.8.c" target="_blank" rel="noopener" title="view cve-2026-98432-livepatch-6.8.c on GitHub">livepatch</a>
 					<span class="badge">Ubuntu 6.8</span>
 				</div>
 			</div>
@@ -204,7 +204,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-53359" target="_blank" rel="noopener">CVE-2026-53359</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=81ccda30b4e83d8f5cc4fd50503c44e3a33abfeb" target="_blank" rel="noopener" title="Linux upstream fix: commit 81ccda30b4e8">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/kvm-mmu-role-fix-livepatch.c" target="_blank" rel="noopener" title="view kvm-mmu-role-fix-livepatch.c on GitHub">livepatch</a>
 					<span class="badge">v6.0+</span>
 				</div>
 			</div>
@@ -219,7 +219,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-53359" target="_blank" rel="noopener">CVE-2026-53359</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=81ccda30b4e83d8f5cc4fd50503c44e3a33abfeb" target="_blank" rel="noopener" title="Linux upstream fix (v6.0+): commit 81ccda30b4e8">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/kvm-mmu-role-fix-livepatch-4.18.c" target="_blank" rel="noopener" title="view kvm-mmu-role-fix-livepatch-4.18.c on GitHub">livepatch</a>
 					<span class="badge audit">audit only</span>
 					<span class="badge">4.18 / RHEL 8</span>
 				</div>
@@ -252,7 +252,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-23111" target="_blank" rel="noopener">CVE-2026-23111</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f41c5d151078c5348271ffaf8e7410d96f2d82f8" target="_blank" rel="noopener" title="Linux upstream fix: commit f41c5d151078">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/nft-catchall-fix-livepatch.c" target="_blank" rel="noopener" title="view nft-catchall-fix-livepatch.c on GitHub">livepatch</a>
 				</div>
 			</div>
 			<p class="desc">Fixes a use-after-free in <code>nft_map_catchall_activate</code> in the
@@ -266,7 +266,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-23111" target="_blank" rel="noopener">CVE-2026-23111</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f41c5d151078c5348271ffaf8e7410d96f2d82f8" target="_blank" rel="noopener" title="Linux upstream fix: commit f41c5d151078">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/nft-catchall-fix-livepatch-4.18.c" target="_blank" rel="noopener" title="view nft-catchall-fix-livepatch-4.18.c on GitHub">livepatch</a>
 					<span class="badge">4.18 / RHEL 8</span>
 				</div>
 			</div>
@@ -280,7 +280,7 @@
 				<div class="meta">
 					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-46242" target="_blank" rel="noopener">CVE-2026-46242</a>
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=a6dc643c69311677c574a0f17a3f4d66a5f3744b" target="_blank" rel="noopener" title="Linux upstream fix: commit a6dc643c6931">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/badepoll-livepatch.c" target="_blank" rel="noopener" title="view badepoll-livepatch.c on GitHub">livepatch</a>
 				</div>
 			</div>
 			<p class="desc">&ldquo;BadEpoll&rdquo; fix: use-after-free in the epoll
@@ -295,7 +295,7 @@
 				<h3 class="file">ptrace-fix-livepatch.c</h3>
 				<div class="meta">
 					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=31e62c2ebbfd" target="_blank" rel="noopener" title="Linux upstream commit 31e62c2ebbfd">patch&nbsp;&#8599;</a>
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/ptrace-fix-livepatch.c" target="_blank" rel="noopener" title="view ptrace-fix-livepatch.c on GitHub">livepatch</a>
 				</div>
 			</div>
 			<p class="desc">Mitigates the ptrace-after-<code>exit_mm()</code> dumpability bypass
@@ -335,7 +335,7 @@
 			<div class="top">
 				<h3 class="file">filter-functions-livepatch.c</h3>
 				<div class="meta">
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/filter-functions-livepatch.c" target="_blank" rel="noopener" title="view filter-functions-livepatch.c on GitHub">livepatch</a>
 					<span class="badge util">utility</span>
 				</div>
 			</div>
@@ -348,7 +348,7 @@
 			<div class="top">
 				<h3 class="file">tcp-connect-logger.c</h3>
 				<div class="meta">
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/tcp-connect-logger.c" target="_blank" rel="noopener" title="view tcp-connect-logger.c on GitHub">livepatch</a>
 					<span class="badge util">example</span>
 				</div>
 			</div>
@@ -361,7 +361,7 @@
 			<div class="top">
 				<h3 class="file">udp-send-logger.c</h3>
 				<div class="meta">
-					<span class="badge lp">livepatch</span>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/udp-send-logger.c" target="_blank" rel="noopener" title="view udp-send-logger.c on GitHub">livepatch</a>
 					<span class="badge util">example</span>
 				</div>
 			</div>
