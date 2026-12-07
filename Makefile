@@ -47,6 +47,40 @@ CFLAGS_cve-2026-99362-livepatch-6.x.o += -I$(NFSD_INC)
 CFLAGS_cve-2026-99362-livepatch-7.x.o += -I$(NFSD_INC)
 endif
 
+# CVE-2026-143467 (vhost used-ring OOB write) patches __vhost_add_used_n() in
+# the *vhost* module and needs the vhost private header (drivers/vhost/vhost.h),
+# which the distro linux-headers package does NOT ship. Resolve it from, in
+# order of preference:
+#   1. an explicit VHOST_SRC=/path/to/kernel/drivers/vhost on the command line,
+#   2. the bundled ./vhost_src/ folder (if it contains vhost.h).
+# If neither is available the module is left out of obj-m so a plain `make`
+# still works. Affected kernels are v6.17+ only (the source #errors below that).
+VHOST_INC :=
+ifneq ($(VHOST_SRC),)
+VHOST_INC := $(VHOST_SRC)
+else ifneq ($(wildcard $(src)/vhost_src/vhost.h),)
+VHOST_INC := $(src)/vhost_src
+endif
+
+# The include path applies whenever the headers are available, so an explicit
+# single-module build on a non-affected kernel still reaches the clear version
+# #error rather than a confusing "vhost.h: No such file".
+ifneq ($(VHOST_INC),)
+CFLAGS_cve-2026-143467-vhost-used-ring-livepatch.o += -I$(VHOST_INC)
+endif
+
+# Only pull into the default `make` on affected kernels (v6.17+), so a plain
+# build on older kernels doesn't stop at the #error. Same VERSION/PATCHLEVEL
+# selection style as CVE-2026-99362 above.
+CVE_143467_OBJ :=
+ifneq ($(VHOST_INC),)
+ifeq ($(VERSION),7)
+CVE_143467_OBJ := cve-2026-143467-vhost-used-ring-livepatch.o
+else ifeq ($(VERSION)-$(shell [ "$(PATCHLEVEL)" -ge 17 ] 2>/dev/null && echo hi),6-hi)
+CVE_143467_OBJ := cve-2026-143467-vhost-used-ring-livepatch.o
+endif
+endif
+
 obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
          ptrace-fix-ftrace.o ptrace-fix-livepatch.o \
          tcp-connect-logger.o udp-send-logger.o \
@@ -55,7 +89,8 @@ obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
 		 $(CVE_99288_OBJ) \
 		 $(CVE_99362_OBJ) \
 		 cve-2026-98232-scsi-cdl-livepatch.o \
-		 cve-2026-139281-nf-ipv6-defrag-livepatch.o
+		 cve-2026-139281-nf-ipv6-defrag-livepatch.o \
+		 $(CVE_143467_OBJ)
 #		 badepoll-livepatch.o
 
 KDIR ?= /lib/modules/$(shell uname -r)/build
@@ -264,6 +299,21 @@ unload-cve-139281:
 	@echo "Waiting for livepatch transition to complete..."
 	@while [ "$$(cat /sys/kernel/livepatch/$(NF139281_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
 	sudo rmmod $(NF139281_MOD)
+
+# --- CVE-2026-143467 vhost used-ring out-of-bounds write (v6.17+) ------
+# Upstream commit 5570a998b884. Patches __vhost_add_used_n() in the vhost
+# module to split the used-ring write at every wrap. Needs vhost private
+# headers at build time (VHOST_SRC or ./vhost_src).
+CVE_143467_MOD := cve_2026_143467_vhost_used_ring_livepatch
+load-cve-143467: all
+	sudo modprobe vhost 2>/dev/null || true
+	sudo insmod cve-2026-143467-vhost-used-ring-livepatch.ko
+
+unload-cve-143467:
+	echo 0 | sudo tee /sys/kernel/livepatch/$(CVE_143467_MOD)/enabled
+	@echo "Waiting for livepatch transition to complete..."
+	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_143467_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
+	sudo rmmod $(CVE_143467_MOD)
 
 install-autoload: all
 	sudo install -d -m 0750 $(SBINDIR) $(LPDIR)
