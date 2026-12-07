@@ -78,6 +78,13 @@
 
 		<h2>Highlights</h2>
 		<div class="grid">
+			<a class="card" href="modules.html#cve-2026-143467">
+				<span class="go">&rarr;</span>
+				<h3>CVE-2026-143467</h3>
+				<p>vhost used-ring out-of-bounds write: an oversized out-of-order completion
+				batch overruns a small queue. Fixes the inlined split by patching
+				<code>__vhost_add_used_n</code>; v6.17+.</p>
+			</a>
 			<a class="card" href="modules.html#cve-2026-139281">
 				<span class="go">&rarr;</span>
 				<h3>CVE-2026-139281</h3>
@@ -221,6 +228,8 @@ make autoload-now         # apply immediately, no reboot</code></pre>
  * new module in the hero, prepend one entry here -- the hero renders [0].
  */
 var MODULES = [
+	{ id: "cve-2026-143467", ko: "cve-2026-143467-vhost-used-ring-livepatch.ko",
+	  desc: "CVE-2026-143467 — vhost used-ring out-of-bounds write" },
 	{ id: "cve-2026-139281", ko: "cve-2026-139281-nf-ipv6-defrag-livepatch.ko",
 	  desc: "CVE-2026-139281 — IPv6 conntrack fragment nexthdr-offset truncation" },
 	{ id: "cve-2026-98232", ko: "cve-2026-98232-scsi-cdl-livepatch.ko",

@@ -46,6 +46,28 @@
 
 		<h2>CVE fixes</h2>
 
+		<div class="module" id="cve-2026-143467" data-k="cve-2026-143467 vhost virtio used ring out-of-bounds write vhost_add_used_n_ooo __vhost_add_used_n batch wrap vhost-net livepatch 6.17">
+			<div class="top">
+				<h3 class="file">cve-2026-143467-vhost-used-ring-livepatch.c</h3>
+				<div class="meta">
+					<a class="badge cve" href="https://github.com/advisories?query=CVE-2026-143467" target="_blank" rel="noopener">CVE-2026-143467</a>
+					<a class="badge patch" href="https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=5570a998b884c988dbe105430d7e2d8e9411e37e" target="_blank" rel="noopener" title="Linux upstream fix: commit 5570a998b884">patch&nbsp;&#8599;</a>
+					<a class="badge lp" href="https://github.com/hackman/kernel-livepatches/blob/HEAD/cve-2026-143467-vhost-used-ring-livepatch.c" target="_blank" rel="noopener" title="view cve-2026-143467-vhost-used-ring-livepatch.c on GitHub">livepatch</a>
+					<span class="badge">vhost</span>
+					<span class="badge">6.17+</span>
+				</div>
+			</div>
+			<p class="desc">Out-of-bounds write past the vhost used ring: without
+			<code>VIRTIO_F_IN_ORDER</code>, a completion batch larger than the remaining ring
+			space is split only <em>once</em>, so with a small queue (e.g. 32 entries) and a
+			64-entry vhost-net batch the tail runs past the ring into the vhost owner's address
+			space. Because <code>vhost_add_used_n_ooo()</code> is inlined, this livepatch fixes the
+			standalone write primitive <code>__vhost_add_used_n()</code> to split the write at
+			<strong>every</strong> ring wrap. Patches the <strong>vhost</strong> module (needs its
+			private header to build). Affects v6.17+. Upstream <code>5570a998b884</code>,
+			<code>Fixes: 2b3b35eb989</code>.</p>
+		</div>
+
 		<div class="module" id="cve-2026-139281" data-k="cve-2026-139281 netfilter nf_conntrack ipv6 defrag reassembly nexthdr offset truncation fragment find_prev_fhdr ipv6_defrag nf_defrag_ipv6 tuple livepatch 5.10">
 			<div class="top">
 				<h3 class="file">cve-2026-139281-nf-ipv6-defrag-livepatch.c</h3>
