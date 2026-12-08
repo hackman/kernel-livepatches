@@ -90,6 +90,7 @@ obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
 		 $(CVE_99362_OBJ) \
 		 cve-2026-98232-scsi-cdl-livepatch.o \
 		 cve-2026-139281-nf-ipv6-defrag-livepatch.o \
+		 cve-2026-143532-reuseport-bindcache-livepatch.o \
 		 $(CVE_143467_OBJ)
 #		 badepoll-livepatch.o
 
@@ -314,6 +315,20 @@ unload-cve-143467:
 	@echo "Waiting for livepatch transition to complete..."
 	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_143467_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
 	sudo rmmod $(CVE_143467_MOD)
+
+# --- CVE-2026-143532 SO_REUSEPORT bind-cache port hijack (v6.1+) -------
+# Upstream commit f675070191f2. Patches inet_csk_update_fastreuse() (vmlinux)
+# to disable the exploitable FASTREUSEPORT_STRICT fast path; version-adaptive
+# (2-arg pre-6.18 / 3-arg 6.18+). No private headers needed.
+CVE_143532_MOD := cve_2026_143532_reuseport_bindcache_livepatch
+load-cve-143532: all
+	sudo insmod cve-2026-143532-reuseport-bindcache-livepatch.ko
+
+unload-cve-143532:
+	echo 0 | sudo tee /sys/kernel/livepatch/$(CVE_143532_MOD)/enabled
+	@echo "Waiting for livepatch transition to complete..."
+	@while [ "$$(cat /sys/kernel/livepatch/$(CVE_143532_MOD)/transition 2>/dev/null)" = "1" ]; do sleep 1; done
+	sudo rmmod $(CVE_143532_MOD)
 
 install-autoload: all
 	sudo install -d -m 0750 $(SBINDIR) $(LPDIR)
