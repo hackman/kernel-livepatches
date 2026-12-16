@@ -91,6 +91,7 @@ obj-m := filter-functions-ftrace.o filter-functions-livepatch.o \
 		 cve-2026-98232-scsi-cdl-livepatch.o \
 		 cve-2026-139281-nf-ipv6-defrag-livepatch.o \
 		 cve-2026-143532-reuseport-bindcache-livepatch.o \
+		 cve-2026-145930-tls-skmsg-cursor-livepatch.o \
 		 $(CVE_143467_OBJ)
 #		 badepoll-livepatch.o
 
